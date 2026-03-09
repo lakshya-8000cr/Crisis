@@ -51,8 +51,49 @@ async function addReport(input) {
   return report;
 }
 
+// ============================================
+// UPDATE Report Function
+// ============================================
+async function updateReport(id, updates) {
+  const store = await readStore();
+  const index = store.reports.findIndex((report) => report.id === id);
+
+  if (index === -1) {
+    throw new Error("Report not found");
+  }
+
+  // Update the report with new data
+  store.reports[index] = {
+    ...store.reports[index],
+    ...updates,
+    updatedAt: new Date().toISOString()
+  };
+
+  await writeStore(store);
+  return store.reports[index];
+}
+
+// ============================================
+// DELETE Report Function
+// ============================================
+async function deleteReport(id) {
+  const store = await readStore();
+  const initialLength = store.reports.length;
+
+  store.reports = store.reports.filter((report) => report.id !== id);
+
+  if (store.reports.length === initialLength) {
+    throw new Error("Report not found");
+  }
+
+  await writeStore(store);
+  return true;
+}
+
 module.exports = {
   getReports,
   getReportById,
-  addReport
+  addReport,
+  updateReport,
+  deleteReport
 };
